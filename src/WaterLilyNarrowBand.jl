@@ -35,14 +35,17 @@ setmap(a::NarrowBand;kwargs...) = rewrap(a,setmap(a.body;kwargs...))
 update!(a::NarrowBand,args...) = rewrap(a,update!(a.body,args...))
 Base.getproperty(a::NarrowBand,s::Symbol) = s===:map ? getfield(a,:body).map : getfield(a,s)
 
-@inline function measure(a::NarrowBand,x::AbstractVector{T},t;fastd²=Inf) where T
+@inline measure(a::NarrowBand,x,t;fastd²=Inf) = (d = far(a,x,fastd²); isnothing(d) ? measure(a.body,x,t;fastd²) : (d,zero(x),zero(x)))
+@inline sdf(a::NarrowBand,x,t;fastd²=0) = (d = far(a,x,fastd²); isnothing(d) ? sdf(a.body,x,t;fastd²) : d)
+# `±max(1,√fastd²)` off the band, or `nothing` where the body must be measured
+@inline function far(a::NarrowBand,x::AbstractVector{T},fastd²) where T
     I = CartesianIndex(ntuple(i->floor(Int,x[i]+2),length(x)))
-    if checkbounds(Bool,a.active,I) && !a.active[I]
-        D = max(one(T),sqrt(T(fastd²)))
-        return (a.reached[I] ? D : -D,zero(x),zero(x))
-    end
-    measure(a.body,x,t;fastd²)
+    checkbounds(Bool,a.active,I) && !a.active[I] || return nothing
+    D = max(one(T),sqrt(T(fastd²)))
+    a.reached[I] || outside(a.proj,I) ? D : -D
 end
+# off the band's projection on any axis is outside the body, where `reached` isn't kept
+@inline outside(proj,I::CartesianIndex{N}) where N = any(ntuple(i->!proj[i][I[i]],N))
 
 """
     measure_sdf!(d::AbstractArray, a::NarrowBand, t=0; fastd²=1)

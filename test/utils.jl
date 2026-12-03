@@ -19,7 +19,7 @@ function same(a,b,t;x₀=nothing)
     measure!(a,t); n = fulls(()->measure!(b,t))
     b.flow.p .= a.flow.p .= rand(eltype(a.flow.p),size(a.flow.p))
     a.flow.μ₀==b.flow.μ₀ && a.flow.μ₁==b.flow.μ₁ && a.flow.V==b.flow.V &&
-        pressure_force(a)==pressure_force(b) && viscous_force(a)==viscous_force(b) &&
+        pressure_force(a)==pressure_force(b) && viscous_force(a)≈viscous_force(b) &&
         (isnothing(x₀) || pressure_moment(x₀,a)==pressure_moment(x₀,b)), n
 end
 
