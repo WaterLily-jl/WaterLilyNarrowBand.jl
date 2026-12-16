@@ -1,5 +1,6 @@
 using WaterLilyNarrowBand, WaterLily, StaticArrays, Test, Logging
-using WaterLily: pressure_force, viscous_force, pressure_moment
+using WaterLily: pressure_force, total_force, pressure_moment
+viscous_force(sim) = total_force(sim)-pressure_force(sim)
 
 function pair(dims,body::Function;T=Float32,ϵ=1f0,kw...)
     sim(body) = Simulation(dims,ntuple(i->i==1 ? 1 : 0,length(dims)),16;body,T,ϵ)
